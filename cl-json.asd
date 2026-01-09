@@ -30,7 +30,8 @@
                              #+cl-json-clos
                              (:file "objects" :depends-on ("package"))
                              (:file "camel-case" :depends-on ("package"))
-                             (:file "decoder" :depends-on ("common" #+cl-json-clos "objects" "camel-case"))
+                             (:file "json-utf-16" :depends-on ("package"))
+                             (:file "decoder" :depends-on ("common" #+cl-json-clos "objects" "camel-case" "json-utf-16"))
                              (:file "encoder" :depends-on ("common" #+cl-json-clos "objects" "camel-case"))
                              (:file "utils" :depends-on ("decoder" "encoder"))
                              (:file "json-rpc" :depends-on ("package" "common" "utils" "encoder" "decoder"))))))

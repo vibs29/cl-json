@@ -148,23 +148,20 @@ or for which CODE-CHAR returns NIL."))
   "Read a JSON String char (or escape sequence) from the STREAM and
 return it.  If an end of string (unescaped quote) is encountered,
 return NIL."
-  (let ((esc-error-fmt "Invalid JSON character escape sequence: ~A~A")
-        (c (read-char stream)))
+  (let ((c (read-char stream)))
     (case c
       (#\" nil)                         ; End of string
       (#\\ (let ((c (read-char stream)))
              (escaped-char-dispatch c
                :code-handler
                  ((len rdx)
+                  (assert (and (= len 4) (= rdx 16) (char= c #\u)))
                   (let ((code
-                         (let ((repr (make-string len)))
-                           (dotimes (i len)
-                             (setf (aref repr i) (read-char stream)))
-                           (handler-case (parse-integer repr :radix rdx)
-                             (parse-error ()
-                               (json-syntax-error stream esc-error-fmt
-                                                  (format nil "\\~C" c)
-                                                  repr))))))
+                          (handler-case (parse-json-utf-16be stream)
+                            (json-utf-16be-error (e)
+                              (json-syntax-error
+                                stream
+                                (format nil "Invalid \\u sequence ~A" e))))))
                     (restart-case
                         (or (and (< code char-code-limit) (code-char code))
                             (error 'no-char-for-code :code code))
@@ -180,7 +177,9 @@ return NIL."
                         code))))
                  :default-handler
                    (if *use-strict-json-rules*
-                       (json-syntax-error stream esc-error-fmt "\\" c)
+                       (json-syntax-error
+                         stream
+                         "Invalid JSON character escape sequence: \\~A" c)
                        c))))
       (t c))))
 

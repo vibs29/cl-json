@@ -29,7 +29,9 @@
 returned!"
               (decode-json-from-string "\"new-line\\nreturned!\"")))
   (is (string= (make-string 1 :initial-element (code-char (+ (* 10 16) 11)))
-              (decode-json-from-string "  \"\\u00ab\""))))
+              (decode-json-from-string "  \"\\u00ab\"")))
+  (is (string= (make-string 1 :initial-element (code-char #x1f601))
+               (decode-json-from-string "\"\\uD83D\\uDE01\""))))
 
 (test json-array
   (is (equalp
